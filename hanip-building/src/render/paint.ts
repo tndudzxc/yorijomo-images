@@ -3,7 +3,7 @@
  * (난수 순서가 같아야 별·창문 위치가 시안과 같아진다.)
  * 사람은 여기서 그리지 않는다. 사람은 BuildingScene 이 따로 올린다.
  */
-import { FLOORS, SCENE } from '../data/floors';
+import { FLOORS, SCENE, type FloorId } from '../data/floors';
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -35,8 +35,13 @@ function tools(c: Ctx) {
   return { R, glow };
 }
 
-/** 배경 전체: 하늘, 거리, 건물, 다섯 층의 가구, 승강기 */
-export function paintBackground(c: Ctx): void {
+/**
+ * 배경 전체: 하늘, 거리, 건물, 층마다의 가구, 승강기 통로.
+ * open 에 없는 층은 잠긴 층(어두운 남색 + 자물쇠)으로 그린다.
+ * 사람·접시·승강기 받침처럼 움직이는 것은 그리지 않는다.
+ */
+export function paintBackground(c: Ctx, open: ReadonlySet<FloorId>): void {
+  c.clearRect(0, 0, SCENE.width, SCENE.height);
   const { R, glow } = tools(c);
   const BW = SCENE.width;
   const X0 = SCENE.left;
@@ -124,6 +129,7 @@ export function paintBackground(c: Ctx): void {
   R(94, 10, 1, 18, '#ff5a8a');
   R(143, 10, 1, 18, '#ff5a8a');
   glow(119, 19, 34, '#ff5a8a', 0.45);
+  paintNeonText(R);
   R(100, 30, 2, 2, '#1a1226');
   R(136, 30, 2, 2, '#1a1226');
   /* 옥상에서 가로등까지 꼬마전구 */
@@ -139,9 +145,9 @@ export function paintBackground(c: Ctx): void {
     }
   }
 
-  /* 4F: 잠긴 층 */
-  {
-    const [t, bm] = FL[0];
+  /* 잠긴 층 */
+  const lockedFloor = (t: number, bm: number) => {
+    R(X0 + 2, t, X1 - X0 - 4, bm - t, '#1c1e38');
     for (let y = t; y < bm; y++) for (let x = X0 + 2; x < X1 - 2; x++) if ((x + y) % 2 === 0) R(x, y, 1, 1, '#14162c');
     R(70, t + 8, 40, 6, '#2a2c50');
     R(76, t + 14, 28, 4, '#2a2c50');
@@ -157,10 +163,13 @@ export function paintBackground(c: Ctx): void {
     R(lx + 4, ly + 2, 4, 4, '#1c1e38');
     R(lx + 5, ly + 8, 2, 4, '#3a2408');
     glow(lx + 6, ly + 8, 16, '#ffe07a', 0.3);
-  }
+  };
+  FLOORS.forEach((f) => {
+    if (!open.has(f.id)) lockedFloor(f.top, f.bottom);
+  });
 
   /* 3F: 우동 화로 */
-  {
+  if (open.has('3f')) {
     const [t, bm] = FL[1];
     for (let y = t + 2; y < bm; y += 6)
       for (let x = X0 + 2 + (((y / 6) | 0) % 2 ? 0 : 5); x < X1 - 2; x += 10) {
@@ -203,7 +212,7 @@ export function paintBackground(c: Ctx): void {
   }
 
   /* 2F: 초밥 카운터 */
-  {
+  if (open.has('2f')) {
     const [t, bm] = FL[2];
     for (let y = t + 3; y < bm - 4; y += 6)
       for (let x = X0 + 4 + (((y / 6) | 0) % 2 ? 3 : 0); x < X1 - 2; x += 6) {
@@ -242,7 +251,7 @@ export function paintBackground(c: Ctx): void {
   }
 
   /* 1F: 홀 */
-  {
+  if (open.has('1f')) {
     const [t, bm] = FL[3];
     for (let x = X0 + 2; x < X1 - 2; x += 7) {
       R(x, t, 7, bm - t, ((x / 7) | 0) % 2 ? '#c88a4a' : '#bc8044');
@@ -265,19 +274,16 @@ export function paintBackground(c: Ctx): void {
     glow(88, t + 14, 22, '#ffb060', 0.6);
     R(62, bm - 9, 24, 2, '#f4dca8');
     R(72, bm - 7, 3, 7, '#7a4a26');
-    R(64, bm - 12, 8, 3, '#f4f0e6');
-    R(65, bm - 13, 6, 1, '#ff7448');
-    R(76, bm - 12, 5, 3, '#5a8a6a');
     R(104, bm - 10, 30, 2, '#f4dca8');
     R(116, bm - 8, 3, 8, '#7a4a26');
-    R(108, bm - 13, 8, 3, '#f4f0e6');
-    R(109, bm - 14, 6, 1, '#e83a3a');
-    R(152, bm - 12, 10, 2, '#f4f0e6');
-    R(154, bm - 14, 6, 2, '#ffb84a');
+    /* 승강기 옆 선반: 올라온 접시를 잠깐 올려 둔다 */
+    R(151, bm - 12, 12, 2, '#c8a068');
+    R(151, bm - 12, 12, 1, '#e8c890');
+    R(161, bm - 10, 2, 10, '#7a4a26');
   }
 
   /* B1: 손질실 */
-  {
+  if (open.has('b1')) {
     const [t, bm] = FL[4];
     for (let y = t; y < bm; y += 8)
       for (let x = X0 + 2; x < X1 - 2; x += 8) {
@@ -321,34 +327,12 @@ export function paintBackground(c: Ctx): void {
   R(185, 36, 1, 206, '#4a3e60');
   for (let y = 40; y < 240; y += 6) R(177, y, 2, 3, '#3a3048');
   FL.forEach(([, bm]) => R(170, bm, 16, 4, '#3a3048'));
-  R(171, 138, 14, 2, '#c8c8d4');
-  R(171, 128, 1, 10, '#8a8a9c');
-  R(184, 128, 1, 10, '#8a8a9c');
-  R(173, 135, 10, 3, '#f4f0e6');
-  R(174, 133, 3, 2, '#ff7448');
-  R(178, 133, 3, 2, '#e83a3a');
-  glow(178, 134, 8, '#ffe07a', 0.5);
-  for (const [x, y] of [[176, 148], [176, 154]]) {
-    R(x, y, 4, 1, '#ffe07a');
-    R(x + 1, y + 1, 2, 1, '#ffe07a');
-  }
-  R(171, 184, 14, 2, '#c8c8d4');
-  R(173, 181, 10, 3, '#f4f0e6');
-  R(175, 179, 6, 2, '#ffb84a');
 
   /* 거리: 가로등, 말풍선, 고양이, 옆 건물 */
   R(13, 142, 2, 54, '#2a2038');
   R(9, 140, 10, 3, '#2a2038');
   R(11, 143, 6, 5, '#ffe9a8');
   glow(14, 146, 22, '#ffd27a', 0.55);
-  R(24, 170, 1, 1, '#ffffff');
-  R(22, 165, 14, 7, '#fff8e8');
-  R(23, 164, 12, 1, '#fff8e8');
-  R(25, 172, 2, 2, '#fff8e8');
-  R(24, 167, 4, 2, '#ff7448');
-  R(24, 169, 4, 1, '#f4f0e6');
-  R(30, 167, 4, 2, '#e83a3a');
-  R(30, 169, 4, 1, '#f4f0e6');
   R(0, 188, 5, 8, '#2a2038');
   R(1, 184, 3, 4, '#2a2038');
   R(0, 183, 1, 2, '#2a2038');
@@ -365,7 +349,26 @@ export function paintFloorIcon(c: Ctx, id: string): void {
     c.fillStyle = col;
     c.fillRect(x, y, w, h);
   };
-  if (id === '2f') {
+  if (id === 'lift') {
+    r(0, 0, 23, 23, '#221a30');
+    r(3, 0, 1, 23, '#4a3e60');
+    r(19, 0, 1, 23, '#4a3e60');
+    r(11, 2, 1, 8, '#3a3048');
+    r(5, 15, 13, 2, '#c8c8d4');
+    r(7, 12, 9, 3, '#f4f0e6');
+    r(8, 11, 7, 1, '#ff7448');
+    r(10, 19, 3, 1, '#ffe07a');
+    r(11, 20, 1, 1, '#ffe07a');
+  } else if (id === 'hall') {
+    r(0, 0, 23, 23, '#c88a4a');
+    for (let i = 0; i < 23; i += 6) r(i, 0, 1, 23, '#a06a34');
+    r(3, 14, 17, 2, '#f4dca8');
+    r(10, 16, 3, 7, '#7a4a26');
+    r(6, 11, 8, 3, '#f4f0e6');
+    r(7, 10, 6, 1, '#ff7448');
+    r(9, 2, 5, 6, '#e8483a');
+    r(10, 3, 3, 4, '#ffc27a');
+  } else if (id === '2f') {
     r(0, 0, 23, 23, '#2e6a78');
     r(3, 13, 17, 3, '#3a2418');
     r(4, 10, 6, 3, '#f4f0e6');
@@ -393,4 +396,22 @@ export function paintFloorIcon(c: Ctx, id: string): void {
     r(13, 12, 4, 2, '#e8e8f4');
     r(3, 5, 17, 1, '#d8f8ff');
   }
+}
+
+/** 네온 간판 글자 "한입". 장면과 같은 크기의 도트로 찍는다. */
+const NEON = [
+  ['...#.....#.', '.#####...#.', '.........#.', '..###....##', '.#...#...#.', '..###....#.', '.........#.', '.#.........', '.#.........', '.#########.'],
+  ['..###....#.', '.#...#...#.', '.#...#...#.', '..###....#.', '.........#.', '...........', '.#......#..', '.########..', '.#......#..', '.########..'],
+];
+function paintNeonText(R: (x: number, y: number, w: number, h: number, col: string) => void): void {
+  NEON.forEach((glyph, g) => {
+    const ox = 105 + g * 17;
+    glyph.forEach((row, j) =>
+      [...row].forEach((ch, i) => {
+        if (ch !== '#') return;
+        R(ox + i, 15 + j, 1, 1, '#ff8ab0');
+        R(ox + i, 14 + j, 1, 1, '#ffffff');
+      }),
+    );
+  });
 }

@@ -1,64 +1,112 @@
-import type { FloorId } from '../data/floors';
+import { BALANCE } from '../data/balance';
+import { LAYOUT } from '../data/floors';
+import type { Ingredient } from '../data/menus';
 
-/** 화면이 그리는 데 필요한 게임 상태. M1에서는 고정된 예시 값만 쓴다. */
-export interface FloorState {
-  id: FloorId;
-  level: number;
-  locked: boolean;
-  /** 숙련이 가득 차서 혼자 돌아가는 층 */
-  auto: boolean;
-  /** 카드 둘째 줄 설명 */
-  note: string;
-  /** 카드 막대 (0~1) */
-  progress: number;
-  /** 다음 강화 비용 */
-  upgradeCost: number;
-}
+export type StationId = Ingredient | 'plate';
+export type UpgradeKey = 'b1' | 'lift' | 'hall';
 
-export interface MoneyPop {
-  /** 화면 좌표 (CSS px) */
+/** 걸어 다니는 것들의 공통 값. x 는 발바닥 중앙(도트), walked 는 지금까지 걸은 거리. */
+export interface Mover {
   x: number;
-  y: number;
-  amount: number;
-  small?: boolean;
+  dir: 1 | -1;
+  walked: number;
+  moving: boolean;
 }
+
+export interface Hero extends Mover {
+  task: StationId | null;
+  working: boolean;
+  /** 지금 작업의 진행 (0~1) */
+  progress: number;
+}
+
+export interface Waiter extends Mover {
+  carrying: boolean;
+  /** 접시를 가져다줄 손님 id */
+  target: number | null;
+}
+
+export type CustomerPhase = 'toQueue' | 'queue' | 'toSeat' | 'waiting' | 'eating' | 'leaving';
+
+export interface Customer extends Mover {
+  id: number;
+  /** 겉모습 번호 (0~3) */
+  look: number;
+  phase: CustomerPhase;
+  seat: number;
+  /** 자리에서 기다린 시간 */
+  wait: number;
+  eat: number;
+  /** 홀 직원이 이 손님 접시를 들고 오는 중 */
+  assigned: boolean;
+  /** 못 먹고 나가는 중 */
+  angry: boolean;
+}
+
+export interface Lift {
+  /** 0 = B1, 1 = 1F */
+  pos: number;
+  load: number;
+  phase: 'idle' | 'loading' | 'up' | 'unloading' | 'down';
+  timer: number;
+}
+
+export type GameEvent =
+  | { type: 'pay'; x: number; amount: number }
+  | { type: 'tap'; x: number }
+  | { type: 'lost'; x: number };
 
 export interface GameState {
-  rank: string;
-  nextRank: string;
-  loop: number;
-  /** 승진까지 경력 (0~1) */
-  career: number;
+  seed: number;
+  time: number;
   money: number;
-  diamonds: number;
-  floors: Record<FloorId, FloorState>;
-  /** 카드 목록에 보이는 층 순서 */
-  cardOrder: FloorId[];
-  examHint: string;
-  pops: MoneyPop[];
+  /** 이번 회차에 번 돈 */
+  earned: number;
+  loop: number;
+  levels: Record<UpgradeKey, number>;
+  stock: Record<Ingredient, number>;
+  /** B1 개수대 위의 완성 접시 */
+  outTray: number;
+  /** 1F 선반 위의 접시 */
+  pass: number;
+  hero: Hero;
+  waiter: Waiter;
+  lift: Lift;
+  customers: Customer[];
+  nextCustomerId: number;
+  spawnTimer: number;
+  lastTap: number;
+  served: number;
+  lost: number;
+  /** 최근 상태의 이동 평균 (카드의 "막힘" 표시에 쓴다) */
+  stats: { waiting: number; seatsFull: number; trayFull: number; passFull: number };
+  /** 화면이 읽고 비우는 사건 목록 */
+  events: GameEvent[];
 }
 
-/** concept/tower.png 와 같은 장면 */
-export function mockState(): GameState {
+const mover = (x: number): Mover => ({ x, dir: 1, walked: 0, moving: false });
+
+export function newGame(seed = 1): GameState {
   return {
-    rank: '중간급',
-    nextRank: '헤드 셰프',
-    loop: 3,
-    career: 0.62,
-    money: 184200,
-    diamonds: 1250,
-    floors: {
-      '4f': { id: '4f', level: 0, locked: true, auto: false, note: '', progress: 0, upgradeCost: 0 },
-      '3f': { id: '3f', level: 8, locked: false, auto: false, note: '접시당 1,600 · 도우미 근무 중', progress: 0.4, upgradeCost: 7200 },
-      '2f': { id: '2f', level: 12, locked: false, auto: false, note: '접시당 1,200 · 직원 A 숙련 Lv.6', progress: 0.7, upgradeCost: 4800 },
-      '1f': { id: '1f', level: 15, locked: false, auto: false, note: '', progress: 0, upgradeCost: 0 },
-      b1: { id: 'b1', level: 20, locked: false, auto: true, note: '손이 기억했다 · 혼자서도 돌아간다', progress: 1, upgradeCost: 0 },
-    },
-    cardOrder: ['2f', '3f', 'b1'],
-    examHint: '합격하면 4F 헤드 셰프 층이 열린다',
-    pops: [
-      { x: 262, y: 262, amount: 1200 },
-      { x: 150, y: 340, amount: 3600, small: true },
-    ],
+    seed,
+    time: 0,
+    money: BALANCE.startMoney,
+    earned: 0,
+    loop: 1,
+    levels: { b1: 1, lift: 1, hall: 1 },
+    stock: { rice: 0, salmon: 0 },
+    outTray: 0,
+    pass: 0,
+    hero: { ...mover(LAYOUT.b1.heroStart), task: null, working: false, progress: 0 },
+    waiter: { ...mover(LAYOUT.hall.waiterHome), carrying: false, target: null },
+    lift: { pos: 0, load: 0, phase: 'idle', timer: 0 },
+    customers: [],
+    nextCustomerId: 1,
+    spawnTimer: 1.5,
+    lastTap: -1,
+    served: 0,
+    lost: 0,
+    stats: { waiting: 0, seatsFull: 0, trayFull: 0, passFull: 0 },
+    events: [],
   };
 }

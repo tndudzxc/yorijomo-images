@@ -1,25 +1,12 @@
-/** 사람 위에 겹쳐 그리는 것들: 주문표, 반짝임, 작업 막대, 국자, 입간판. tower.html 에서 옮겼다. */
-export function paintOverlay(c: CanvasRenderingContext2D): void {
+/** 사람 앞을 가리는 사물(레이어 순서: 캐릭터 → 앞쪽 사물). 입구 화분과 가게 앞 입간판. */
+export function paintFrontProps(c: CanvasRenderingContext2D): void {
   const R = (x: number, y: number, w: number, h: number, col: string) => {
     c.fillStyle = col;
     c.fillRect(x, y, w, h);
   };
-  /* 3F 도우미의 국자 */
-  R(141, 100, 1, 7, '#c8a068');
-  R(139, 99, 5, 2, '#c8a068');
-  /* 2F 직원 A 머리 위 작업 막대와 반짝임 */
-  R(101, 121, 18, 3, '#1a1226');
-  R(102, 122, 12, 1, '#ff6f4a');
-  for (const [x, y] of [[119, 122], [122, 119], [117, 117]]) {
-    R(x, y, 1, 3, '#fff2a8');
-    R(x - 1, y + 1, 3, 1, '#fff2a8');
-  }
-  /* 1F 입구 화분 (손님 앞을 가린다) */
+  /* 1F 입구 화분 */
   R(54, 184, 5, 12, '#2a2038');
   for (let k = 0; k < 5; k++) R(53 + (k % 2) * 2, 180 - k * 2, 3 + (k % 2) * 2, 3, '#3aa05a');
-  /* B1 자동 직원의 작업 막대 */
-  R(128, 222, 12, 3, '#1a1226');
-  R(129, 223, 10, 1, '#6fba3a');
   /* 가게 앞 입간판 */
   R(38, 160, 8, 10, '#2a2038');
   R(39, 161, 6, 8, '#ffe07a');
@@ -27,3 +14,23 @@ export function paintOverlay(c: CanvasRenderingContext2D): void {
   R(40, 165, 4, 1, '#2a2038');
   R(41, 170, 2, 26, '#2a2038');
 }
+
+/** 떠오르는 돈 숫자 하나 */
+export interface MoneyPop {
+  x: number;
+  y: number;
+  text: string;
+  age: number;
+}
+export const POP_LIFE = 1.2;
+export const POP_RISE = 14;
+
+/** 탭했을 때 튀는 반짝임 */
+export interface Spark {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  age: number;
+}
+export const SPARK_LIFE = 0.35;

@@ -1,13 +1,32 @@
-/** 12×14 캐릭터. concept/tower.html 의 FRONT, BACK 을 그대로 옮겼다. */
+/**
+ * 임시 캐릭터 그림 (12×14). concept/tower.html 의 FRONT, BACK 에서 시작했다.
+ * 진짜 그림으로 바꿀 때는 ART_GUIDE.md 를 따른다: 같은 배율, 발바닥 중앙 기준점, 거리 기준 걷기.
+ */
+import { ART } from '../data/art';
+
 export type Palette = Record<string, string>;
 
 const mirror = (half: string[]): string[] => half.map((r) => r + [...r].reverse().join(''));
 
-export const FRONT = mirror(['..oooo', '.orrrr', 'orrrrr', 'ohhhhh', 'ohssss', 'ossess', 'ocssss', '.oosss', '.occcr', 'occaaa', 'oscaaa', '.oaaaa', '.odd..', '.ooo..']);
-export const BACK = mirror(['..oooo', '.orrrr', 'orrrrr', 'ohhhhh', 'ohhhhh', 'ohhhhh', 'ohhhss', '.oohhh', '.occcc', 'occccc', 'oscccc', '.occcc', '.odd..', '.ooo..']);
+const FRONT = mirror(['..oooo', '.orrrr', 'orrrrr', 'ohhhhh', 'ohssss', 'ossess', 'ocssss', '.oosss', '.occcr', 'occaaa', 'oscaaa', '.oaaaa', '.odd..', '.ooo..']);
+const BACK = mirror(['..oooo', '.orrrr', 'orrrrr', 'ohhhhh', 'ohhhhh', 'ohhhhh', 'ohhhss', '.oohhh', '.occcc', 'occccc', 'oscccc', '.occcc', '.odd..', '.ooo..']);
+/** 한쪽 발을 든 걷기 자세 (임시: 두 자세 + 선 자세) */
+const withFeet = (rows: string[], feet: string): string[] => [...rows.slice(0, 13), feet];
+
+/** 프레임 이름 → 그림. 모든 프레임은 같은 크기, 같은 기준점이다. */
+export const FRAMES = {
+  front: FRONT,
+  walkA: withFeet(FRONT, '.ooo........'),
+  walkB: withFeet(FRONT, '........ooo.'),
+  back: BACK,
+} satisfies Record<string, string[]>;
+export type FrameName = keyof typeof FRAMES;
+export const FRAME_NAMES = Object.keys(FRAMES) as FrameName[];
+/** 걷기 순서. 걸은 거리 ÷ ART.stepDistance 로 넘긴다. */
+export const WALK_CYCLE: FrameName[] = ['walkA', 'front', 'walkB', 'front'];
 
 /** r 두건, a 앞치마, c 옷, h 머리 */
-const pal = (r: string, a: string, c = '#f4f0e6', h = '#3a2418'): Palette => ({ o: '#1a1226', r, h, s: '#f6c8a0', e: '#1a1226', c, a, d: '#3a3a52' });
+const pal = (r: string, a: string, c = '#f4f0e6', h = '#3a2418'): Palette => ({ o: ART.outline, r, h, s: '#f6c8a0', e: ART.outline, c, a, d: '#3a3a52' });
 
 export const PALETTES = {
   /** 주인공 직원 A: 빨간 두건 */
@@ -23,43 +42,19 @@ export const PALETTES = {
   cust2: pal('#8a4a2a', '#6aba6a', '#6aba6a', '#8a4a2a'),
   cust3: pal('#d8d0e0', '#8a6ad8', '#8a6ad8', '#d8d0e0'),
 } satisfies Record<string, Palette>;
-
 export type PaletteKey = keyof typeof PALETTES;
-export type Pose = 'front' | 'back';
 
-export const CHAR_W = 12;
-export const CHAR_H = 14;
-
-export function drawChar(c: CanvasRenderingContext2D, pose: Pose, palette: Palette, x = 0, y = 0): void {
-  const rows = pose === 'front' ? FRONT : BACK;
-  rows.forEach((row, j) =>
-    [...row].forEach((ch, i) => {
-      const col = palette[ch];
-      if (ch !== '.' && col) {
-        c.fillStyle = col;
-        c.fillRect(x + i, y + j, 1, 1);
-      }
-    }),
+/** 한 팔레트의 모든 프레임을 가로로 늘어놓은 시트를 그린다. */
+export function drawSheet(c: CanvasRenderingContext2D, palette: Palette): void {
+  FRAME_NAMES.forEach((name, f) =>
+    FRAMES[name].forEach((row, j) =>
+      [...row].forEach((ch, i) => {
+        const col = palette[ch];
+        if (ch !== '.' && col) {
+          c.fillStyle = col;
+          c.fillRect(f * ART.charW + i, j, 1, 1);
+        }
+      }),
+    ),
   );
 }
-
-export interface Actor {
-  pose: Pose;
-  palette: PaletteKey;
-  x: number;
-  y: number;
-}
-
-/** tower.png 에 서 있는 사람들 (도트 좌표, 왼쪽 위 기준) */
-export const MOCK_ACTORS: Actor[] = [
-  { pose: 'front', palette: 'helper', x: 128, y: 98 },
-  { pose: 'front', palette: 'hero', x: 104, y: 126 },
-  { pose: 'back', palette: 'cust1', x: 58, y: 182 },
-  { pose: 'front', palette: 'cust2', x: 78, y: 180 },
-  { pose: 'back', palette: 'cust3', x: 102, y: 182 },
-  { pose: 'front', palette: 'waiter', x: 140, y: 182 },
-  { pose: 'front', palette: 'auto', x: 128, y: 228 },
-  { pose: 'front', palette: 'cust0', x: 6, y: 182 },
-  { pose: 'front', palette: 'cust3', x: 20, y: 183 },
-  { pose: 'back', palette: 'cust2', x: 33, y: 182 },
-];

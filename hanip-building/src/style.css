@@ -3,10 +3,11 @@
 html, body { height: 100%; }
 body { background: #14122a; font-family: 'Noto Sans CJK KR', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; color: #2a2038; overflow: hidden; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
 button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
-#app { position: relative; width: 390px; height: 100%; min-height: 760px; max-height: 844px; margin: 0 auto; overflow: hidden; }
-#game { width: 390px; height: 500px; }
+/* 폭이 390보다 좁은 폰에서는 장면의 왼쪽(거리)이 잘리고 건물은 그대로 보인다. 확대 배율은 바꾸지 않는다. */
+#app { position: relative; width: 100%; max-width: 390px; height: 100%; margin: 0 auto; overflow: hidden; }
+#game { position: absolute; right: 0; top: 0; width: 390px; height: 500px; cursor: pointer; touch-action: manipulation; }
 #game canvas { display: block; image-rendering: pixelated; }
-#overlay { position: absolute; left: 0; top: 0; width: 390px; height: 500px; pointer-events: none; }
+#overlay { position: absolute; right: 0; top: 0; width: 390px; height: 500px; pointer-events: none; }
 
 #hud { position: absolute; left: 0; right: 0; top: 0; padding: 10px 10px 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none; }
 .badge { background: #2a2450e0; color: #fff; border: 2px solid #0e0c20; border-radius: 10px; padding: 4px 10px 6px; font-weight: 900; font-size: 13px; line-height: 1.25; box-shadow: 0 3px 0 #0e0c20; }
@@ -19,29 +20,37 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .pill .coin { background: #f2c23a; }
 .pill .gem { background: #5fd3f0; }
 
-.neon { position: absolute; left: 192px; top: 24px; width: 92px; text-align: center; font-weight: 900; font-size: 22px; letter-spacing: 4px; color: #fff; text-shadow: 0 0 4px #ff5a8a, 0 0 10px #ff5a8a, 0 0 18px #ff2a6a; }
 .chip { position: absolute; left: 112px; font-size: 10px; font-weight: 900; color: #fff; background: #0e0c20c8; border-radius: 5px; padding: 0 6px 1px; white-space: nowrap; }
-.pop { position: absolute; font-weight: 900; font-size: 15px; color: #ffe07a; text-shadow: 0 2px 0 #7a4a10, 0 0 6px #0008; white-space: nowrap; }
-.pop.small { font-size: 13px; }
 
-#panel { position: absolute; left: 0; right: 0; top: 494px; bottom: 0; background: #fff4dc; border-top: 4px solid #0e0c20; border-radius: 18px 18px 0 0; padding: 8px 12px 0; display: flex; flex-direction: column; gap: 6px; }
+#panel { position: absolute; left: 0; right: 0; top: 494px; bottom: 0; min-height: 0; background: #fff4dc; border-top: 4px solid #0e0c20; border-radius: 18px 18px 0 0; padding: 8px 12px 0; display: flex; flex-direction: column; gap: 6px; }
 .tabs { display: flex; gap: 6px; }
 .tabs span { font-weight: 900; font-size: 12px; padding: 1px 14px 3px; border-radius: 99px; border: 2px solid #0e0c20; background: #fff; }
 .tabs .on { background: #2a2450; color: #fff; }
+.tabs .off { opacity: 0.4; }
+.cards { display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow-y: auto; padding-bottom: 3px; }
 .card { display: grid; grid-template-columns: 40px 1fr auto; gap: 9px; align-items: center; background: #fff; border: 2px solid #0e0c20; border-radius: 12px; padding: 4px 8px 6px; box-shadow: 0 3px 0 #d8c8a4; }
 .card canvas { image-rendering: pixelated; width: 40px; height: 40px; border: 2px solid #0e0c20; border-radius: 8px; display: block; }
 .nm { font-weight: 900; font-size: 14px; line-height: 1.2; }
 .nm b { color: #e0603c; }
+.nm em { font-style: normal; font-size: 10px; font-weight: 900; color: #fff; background: #d8433f; border-radius: 5px; padding: 0 5px 1px; margin-left: 4px; vertical-align: 1px; }
+.nm em:empty { display: none; }
+.card.stuck { box-shadow: 0 3px 0 #e8a090; border-color: #a02a2a; }
 .sub { font-size: 11px; color: #7a6a58; }
 .lv { height: 6px; background: #eadcc0; border-radius: 9px; margin-top: 4px; overflow: hidden; }
 .lv i { display: block; height: 100%; background: #6fba3a; }
 .btn { border: 2px solid #0e0c20; border-radius: 10px; padding: 4px 10px 7px; font-weight: 900; font-size: 13px; color: #fff; background: #ff6f4a; box-shadow: inset 0 -4px 0 #c24a2c; text-align: center; line-height: 1.2; min-width: 78px; }
 .btn small { display: block; font-size: 10px; font-weight: 500; opacity: 0.9; }
 .btn.auto { background: #6fba3a; box-shadow: inset 0 -4px 0 #4a8a1e; }
-.cta { border: 3px solid #0e0c20; border-radius: 14px; background: linear-gradient(#ffe07a, #f2b03a); box-shadow: inset 0 -5px 0 #c8801a, 0 3px 0 #0e0c20; text-align: center; padding: 2px 0 7px; font-weight: 900; font-size: 16px; color: #3a2408; }
+.btn:disabled { background: #b8b0a4; box-shadow: inset 0 -4px 0 #8a8278; cursor: default; }
+.btn:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 -2px 0 #c24a2c; }
+.btn.bump { animation: bump 0.18s steps(3); }
+@keyframes bump { 50% { transform: scale(1.08); } }
+.cta:disabled { filter: grayscale(0.8); opacity: 0.6; cursor: default; }
+.cta { flex: none; border: 3px solid #0e0c20; border-radius: 14px; background: linear-gradient(#ffe07a, #f2b03a); box-shadow: inset 0 -5px 0 #c8801a, 0 3px 0 #0e0c20; text-align: center; padding: 2px 0 7px; font-weight: 900; font-size: 16px; color: #3a2408; }
 .cta small { display: block; font-size: 11px; font-weight: 500; }
-.nav { margin: auto -12px 0; display: grid; grid-template-columns: repeat(4, 1fr); background: #2a2450; border-top: 3px solid #0e0c20; padding: 4px 0 6px; }
+.nav { flex: none; margin: auto -12px 0; display: grid; grid-template-columns: repeat(4, 1fr); background: #2a2450; border-top: 3px solid #0e0c20; padding: 4px 0 6px; }
 .nav span { text-align: center; color: #a8a0d8; font-weight: 900; font-size: 12px; }
 .nav .on { color: #ffe07a; }
 .nav i { display: block; width: 18px; height: 18px; margin: 0 auto 2px; border-radius: 6px; background: #4a4480; border: 2px solid #0e0c20; }
 .nav .on i { background: #ffe07a; }
+.nav span:not(.on) { opacity: 0.45; }
