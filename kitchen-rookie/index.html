@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>주방 막내</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="app">
+      <section id="scene" aria-label="픽셀 주방 화면. 누르면 손을 보탠다">
+        <div class="hud">
+          <div class="hr"><span class="chip"><b id="rank">막내</b><span id="loop">1회차</span></span><span id="money" class="money">₩0</span></div>
+          <div class="bars"><span class="bar"><span id="lExp">승진</span><s><i id="gExp"></i></s></span><span class="bar f"><span>해고</span><s><i id="gFire"></i></s></span></div>
+          <div id="tix" class="tix"></div>
+        </div>
+        <div id="toast" class="toast"></div>
+      </section>
+      <section id="panel">
+        <button id="handle" class="handle" aria-label="상태창 크기 바꾸기"><span></span></button>
+        <nav class="tabs" role="tablist"><button data-tab="kitchen" aria-selected="true">주방</button><button data-tab="lab" aria-selected="false">연구</button><button data-tab="loop" aria-selected="false">회귀</button></nav>
+        <div id="tabc" class="tabc"></div>
+      </section>
+    </div>
+    <div id="ov" class="ov" hidden><div id="ovc" class="card" role="dialog" aria-modal="true"></div></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

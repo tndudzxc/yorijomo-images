@@ -1,0 +1,53 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:560px;background:#1c2748;font-family:'Noto Sans CJK KR',sans-serif;padding:18px 14px 20px;color:#fff}
+h1{font-size:22px;font-weight:900;margin:0 0 4px}
+.lead{font-size:13px;color:#b9c3e0;margin-bottom:14px}
+.card{display:grid;grid-template-columns:200px 1fr;gap:14px;background:#f3e2bd;color:#2a2018;border:3px solid #2a1c10;box-shadow:inset 0 0 0 3px #fff6dc,0 5px 0 #0007;border-radius:6px;padding:12px;margin-bottom:12px}
+.stage{position:relative;height:200px;border:3px solid #2a1c10;border-radius:4px;overflow:hidden;background:linear-gradient(#e9eef0 0 70%,#b88b4d 70%);display:grid;place-items:end center;padding-bottom:14px}
+.stage canvas{image-rendering:pixelated;position:relative}
+.num{font-size:12px;font-weight:900;color:#c2410c}
+.nm{font-size:20px;font-weight:900;line-height:1.2;margin:2px 0 6px}
+.d{font-size:13px;line-height:1.5;color:#4a3a28}
+.mini{display:flex;gap:10px;align-items:flex-end;margin-top:10px;padding:8px;background:#e9eef0;border:2px solid #2a1c10;border-radius:4px}
+.mini span{font-size:11px;color:#5a4a38}
+.sw{display:flex;gap:3px;margin-top:8px}.sw i{width:16px;height:16px;border:2px solid #2a1c10;display:block}
+</style></head><body>
+<h1>직원 A 픽셀 캐릭터 시안 5종</h1>
+<p class="lead">같은 인물을 다섯 가지 화풍으로. 왼쪽은 크게, 아래 작은 칸은 실제 게임 크기.</p>
+<div id="list"></div>
+<script>
+function seed(n){return()=>{n=n*16807%2147483647;return n/2147483647}}
+function build(h){return h.map(r=>r+[...r].reverse().join(''))}
+function shade(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=Math.round(r*k);g=Math.round(g*k);b=Math.round(b*k);return `rgb(${r},${g},${b})`}
+function draw(cv,rows,pal,s,o){const w=rows[0].length,h=rows.length;cv.width=w*s;cv.height=h*s;const c=cv.getContext('2d');const rnd=seed(o.seed||7);
+ rows.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch==='.'||!pal[ch])return;let col=pal[ch];if(ch==='x')col=(x+y)%2?pal.x2:pal.x;c.fillStyle=col;c.fillRect(x*s,y*s,s,s);
+  if(o.grain&&!o.noGrain.includes(ch)&&rnd()<o.grain){c.fillStyle=shade(col,.82);c.fillRect(x*s,y*s,s,s)}}));
+ (o.over||[]).forEach(([x,y,col])=>{c.fillStyle=col;c.fillRect(x*s,y*s,s,s)})}
+const D=[
+{nm:'통통 2등신 막내',d:'머리가 몸만큼 큰 2등신. 굵은 검은 외곽선에 볼터치, 앞치마 위로 빨간 넥타이가 삐져나온다. 가장 무난하게 귀여운 방향.',seed:3,grain:.10,
+ h:["....oooo","...oWWWW","..oWWWWW","..oWWWWW","...owwww","..ohhhhh",".ohhssss",".osssss s".replace(' ',''),".osseess",".osseess",".occssss","..oossss","..oJJJJt",".oJJJaat","oJJaaaaa","oJjaaaaa",".ooaaaaA","..oAAAAA","..oppp..","..obbb..","...ooo.."],
+ pal:{o:'#2a1a14',W:'#fffdf6',w:'#d6dbe2',h:'#3b2820',s:'#f7c9a0',e:'#1a1210',c:'#f08a80',J:'#fffdf6',j:'#d9d4c8',a:'#2b4a9a',A:'#1d3470',t:'#d8322a',p:'#2f3544',b:'#4a2f1c'},
+ over:[[7,11,'#7a3a2a'],[8,11,'#7a3a2a'],[5,8,'#ffffff'],[11,8,'#ffffff']]},
+{nm:'게임보이 감성 4색',d:'옛날 휴대용 게임기처럼 초록 네 가지 색만 쓴다. 앞치마는 체크 디더링으로 거칠게. 레트로 향수가 가장 진한 방향.',seed:5,grain:0,
+ h:["...oooo","..ollll",".olllll",".olllll","..ommmm","..odddd",".odllll",".olllll",".olooll",".olooll","..omlll","...oooo","..olllx",".ollxxx","olllxxx","olmxxxx",".ooxxxx","..oxxxx","..odd..","..ooo.."],
+ pal:{o:'#0f380f',d:'#306230',m:'#8bac0f',l:'#9bbc0f',x:'#306230',x2:'#8bac0f'},
+ over:[[6,10,'#306230'],[7,10,'#306230']]},
+{nm:'피곤한 직원 A',d:'눈 밑 다크서클, 반쯤 감긴 눈, 수염 자국, 볼록한 배. 거친 노이즈 질감으로 "회사 다니다 온 사람" 느낌을 살렸다. 웃기고 짠한 방향.',seed:11,grain:.16,
+ h:["...oooooo","..oWWWWWW",".oWWWWWWW",".oWWWWWWW","..owwwwww","..ohhhhhh",".ohhsssss",".ohssssss",".osssssss",".osseeess",".ossBBBss",".osssssss",".osssssgg","..oossggg","..oJJJJJt",".oJJJJJat","oJJJaaaat","oJJaaaaaa","oJjaaaaaa","oJjaaAaaa",".ooaaaaaa","..oaaaaaa","..ooAAAAA","...oppp..","...obbbb.","...ooooo."],
+ pal:{o:'#241510',W:'#f4f1e8',w:'#c9cdd4',h:'#2e2019',s:'#efbd94',e:'#1a1210',B:'#c98f72',g:'#b99a86',J:'#f4f1e8',j:'#cfc8b8',a:'#3a4a6a',A:'#283550',t:'#c8322a',p:'#2a2f3b',b:'#3e2a1c'},noGrain:'oe',
+ over:[[16,8,'#7fd0f5'],[16,9,'#7fd0f5'],[17,10,'#7fd0f5'],[8,12,'#6a3a2a'],[9,12,'#6a3a2a']]},
+{nm:'초미니 콩알',d:'열 칸짜리 초소형. 눈이 얼굴의 절반, 몸은 콩알만 하다. 화면에 여러 명이 종종거릴 때 가장 귀엽게 보인다.',seed:9,grain:.06,
+ h:[".oooo","oWWWW","oWWWW",".owww","ohhhh","osess","oseEs","osees","ocsss",".osss",".oJaa","oJaaa",".oaaa",".ob.."],
+ pal:{o:'#2a1a14',W:'#fffdf6',w:'#d6dbe2',h:'#3b2820',s:'#f7c9a0',e:'#1a1210',E:'#ffffff',c:'#f39a90',J:'#fffdf6',a:'#ff6f4a',b:'#4a2f1c'},noGrain:'oeE'},
+{nm:'따뜻한 손그림 셀아웃',d:'검은 선 대신 부위마다 진한 같은 계열 색으로 테두리를 그렸다. 빨간 물방울 두건에 겨자색 앞치마. 부드럽고 동화 같은 방향.',seed:21,grain:.08,
+ h:["....qqqq","...qRRRR","..qRRKRR","..qRRRRR","..uhhhhh",".uhsssss",".tssssss",".tsseess",".tsseEss",".tccssss","..tsssss","...ttsss","..nLLLYY",".nLLLYYY","nLLYYYYY","nLLYYYYY",".nnYYYYY","..nYYYYY","..nddd..","..nbbb..","...nnn.."],
+ pal:{q:'#a8352a',R:'#e2483a',K:'#ffd8c8',u:'#4a2a1a',h:'#6a4030',t:'#c0765a',s:'#f9d3ad',e:'#3a2418',E:'#fff',c:'#f59a8a',n:'#8a5a1a',L:'#a8d4ef',Y:'#f0b33a',d:'#5a4a6a',b:'#6a3a20'},noGrain:'eE',
+ over:[[14,2,'#e2483a'],[15,1,'#e2483a'],[15,3,'#a8352a'],[7,10,'#a8503a'],[8,10,'#a8503a']]}];
+const list=document.getElementById('list');
+D.forEach((x,i)=>{x.noGrain=x.noGrain||'oe';const rows=build(x.h);const card=document.createElement('div');card.className='card';
+ card.innerHTML=`<div><div class="stage"><canvas></canvas></div></div><div><div class="num">시안 ${i+1}</div><div class="nm">${x.nm}</div><p class="d">${x.d}</p><div class="mini"><canvas></canvas><canvas></canvas><canvas></canvas><span>게임 속 크기</span></div><div class="sw">${[...new Set(Object.values(x.pal))].slice(0,10).map(c=>`<i style="background:${c}"></i>`).join('')}</div></div>`;
+ list.appendChild(card);const [big,...minis]=card.querySelectorAll('canvas');const s=Math.floor(170/Math.max(rows.length,rows[0].length));
+ draw(big,rows,x.pal,s,x);minis.forEach((m,j)=>draw(m,rows,x.pal,3,{...x,seed:x.seed+j}))});
+</script></body></html>
