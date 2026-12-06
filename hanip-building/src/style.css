@@ -1,0 +1,47 @@
+/* concept/tower.html 의 스타일을 옮겼다. 기준 화면 390×844. */
+* { margin: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+body { background: #14122a; font-family: 'Noto Sans CJK KR', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; color: #2a2038; overflow: hidden; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+#app { position: relative; width: 390px; height: 100%; min-height: 760px; max-height: 844px; margin: 0 auto; overflow: hidden; }
+#game { width: 390px; height: 500px; }
+#game canvas { display: block; image-rendering: pixelated; }
+#overlay { position: absolute; left: 0; top: 0; width: 390px; height: 500px; pointer-events: none; }
+
+#hud { position: absolute; left: 0; right: 0; top: 0; padding: 10px 10px 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none; }
+.badge { background: #2a2450e0; color: #fff; border: 2px solid #0e0c20; border-radius: 10px; padding: 4px 10px 6px; font-weight: 900; font-size: 13px; line-height: 1.25; box-shadow: 0 3px 0 #0e0c20; }
+.badge small { display: block; font-size: 10px; font-weight: 500; color: #c8c0f0; }
+.bar { width: 112px; height: 7px; background: #0e0c20; border-radius: 9px; margin-top: 3px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: linear-gradient(#ffe07a, #f2a83a); }
+.wal { display: grid; gap: 4px; justify-items: end; }
+.pill { display: flex; align-items: center; gap: 5px; background: #fff8e8; border: 2px solid #0e0c20; border-radius: 99px; padding: 1px 10px 2px 4px; font-weight: 900; font-size: 14px; box-shadow: 0 3px 0 #0e0c20; }
+.pill i { width: 16px; height: 16px; border-radius: 50%; display: block; border: 2px solid #0e0c20; }
+.pill .coin { background: #f2c23a; }
+.pill .gem { background: #5fd3f0; }
+
+.neon { position: absolute; left: 192px; top: 24px; width: 92px; text-align: center; font-weight: 900; font-size: 22px; letter-spacing: 4px; color: #fff; text-shadow: 0 0 4px #ff5a8a, 0 0 10px #ff5a8a, 0 0 18px #ff2a6a; }
+.chip { position: absolute; left: 112px; font-size: 10px; font-weight: 900; color: #fff; background: #0e0c20c8; border-radius: 5px; padding: 0 6px 1px; white-space: nowrap; }
+.pop { position: absolute; font-weight: 900; font-size: 15px; color: #ffe07a; text-shadow: 0 2px 0 #7a4a10, 0 0 6px #0008; white-space: nowrap; }
+.pop.small { font-size: 13px; }
+
+#panel { position: absolute; left: 0; right: 0; top: 494px; bottom: 0; background: #fff4dc; border-top: 4px solid #0e0c20; border-radius: 18px 18px 0 0; padding: 8px 12px 0; display: flex; flex-direction: column; gap: 6px; }
+.tabs { display: flex; gap: 6px; }
+.tabs span { font-weight: 900; font-size: 12px; padding: 1px 14px 3px; border-radius: 99px; border: 2px solid #0e0c20; background: #fff; }
+.tabs .on { background: #2a2450; color: #fff; }
+.card { display: grid; grid-template-columns: 40px 1fr auto; gap: 9px; align-items: center; background: #fff; border: 2px solid #0e0c20; border-radius: 12px; padding: 4px 8px 6px; box-shadow: 0 3px 0 #d8c8a4; }
+.card canvas { image-rendering: pixelated; width: 40px; height: 40px; border: 2px solid #0e0c20; border-radius: 8px; display: block; }
+.nm { font-weight: 900; font-size: 14px; line-height: 1.2; }
+.nm b { color: #e0603c; }
+.sub { font-size: 11px; color: #7a6a58; }
+.lv { height: 6px; background: #eadcc0; border-radius: 9px; margin-top: 4px; overflow: hidden; }
+.lv i { display: block; height: 100%; background: #6fba3a; }
+.btn { border: 2px solid #0e0c20; border-radius: 10px; padding: 4px 10px 7px; font-weight: 900; font-size: 13px; color: #fff; background: #ff6f4a; box-shadow: inset 0 -4px 0 #c24a2c; text-align: center; line-height: 1.2; min-width: 78px; }
+.btn small { display: block; font-size: 10px; font-weight: 500; opacity: 0.9; }
+.btn.auto { background: #6fba3a; box-shadow: inset 0 -4px 0 #4a8a1e; }
+.cta { border: 3px solid #0e0c20; border-radius: 14px; background: linear-gradient(#ffe07a, #f2b03a); box-shadow: inset 0 -5px 0 #c8801a, 0 3px 0 #0e0c20; text-align: center; padding: 2px 0 7px; font-weight: 900; font-size: 16px; color: #3a2408; }
+.cta small { display: block; font-size: 11px; font-weight: 500; }
+.nav { margin: auto -12px 0; display: grid; grid-template-columns: repeat(4, 1fr); background: #2a2450; border-top: 3px solid #0e0c20; padding: 4px 0 6px; }
+.nav span { text-align: center; color: #a8a0d8; font-weight: 900; font-size: 12px; }
+.nav .on { color: #ffe07a; }
+.nav i { display: block; width: 18px; height: 18px; margin: 0 auto 2px; border-radius: 6px; background: #4a4480; border: 2px solid #0e0c20; }
+.nav .on i { background: #ffe07a; }
